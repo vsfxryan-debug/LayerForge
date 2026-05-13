@@ -1,0 +1,32 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0 (Phase 0 Foundation)",
+  "FriendlyName": "LayerForge",
+  "Description": "Foundation infrastructure for non-destructive fix layer system",
+  "Category": "Editing",
+  "CreatedBy": "Your Name/Studio",
+  "CreatedByURL": "https://yourstudio.com",
+  "EnabledByDefault": true,
+  "CanContainContent": true,
+  "IsBetaVersion": false,
+  "Modules": [
+    {
+      "Name": "LayerForgeRuntime",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "LayerForgeEditor",
+      "Type": "Editor",
+      "LoadingPhase": "PreDefault",
+      "Dependencies": ["LayerForgeRuntime"]
+    },
+    {
+      "Name": "LayerForgeDeveloper",
+      "Type": "Editor",
+      "LoadingPhase": "Default",
+      "Dependencies": ["LayerForgeRuntime"]
+    }
+  ]
+}
