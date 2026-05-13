@@ -7,6 +7,8 @@
 #include "Subsystems/EditorSubsystem.h"
 #include "Layers/LayerStack.h"
 #include "Watchers/AssetFileWatcher.h"
+#include "Replay/LayerReplayHandler.h"
+#include "Presets/PresetManager.h"
 #include "LayerForgeEditorSubsystem.generated.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(LogLayerForge, Log, All);
@@ -30,6 +32,17 @@ public:
     // File watching callbacks
     void OnAssetFileChanged(const FString& FilePath);
 
+    // Manual reload functionality
+    UFUNCTION(BlueprintCallable, Category = "LayerForge")
+    bool ReloadAsset(UObject* Asset);
+
+    // Preset functionality
+    UFUNCTION(BlueprintCallable, Category = "LayerForge")
+    ULayerForgePreset* CreatePresetFromAsset(UObject* Asset, const FString& PresetName, const FString& PresetDescription = FString());
+
+    UFUNCTION(BlueprintCallable, Category = "LayerForge")
+    bool ApplyPresetToAsset(UObject* Asset, ULayerForgePreset* Preset);
+
     // UI integration
     TSharedRef<SWidget> CreateLayerForgePanel();
 
@@ -39,6 +52,12 @@ protected:
 
     // File watcher handle
     TUniquePtr<FAssetFileWatcher> FileWatcher;
+
+    // Replay handler
+    TUniquePtr<ULayerReplayHandler> ReplayHandler;
+
+    // Preset manager
+    TUniquePtr<UPresetManager> PresetManager;
 
     // Helper methods
     void HandleLayerStackModified(ULayerStack* Stack, ELayerModificationType ModType);

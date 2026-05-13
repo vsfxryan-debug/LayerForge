@@ -7,12 +7,15 @@
 #include "Utilities/PathUtilities.h"
 #include "Watchers/AssetFileWatcher.h"
 #include "Utilities/TransactionUtilities.h"
+#include "Replay/LayerReplayHandler.h"
 #include "Misc/Paths.h"
 #include "HAL/PlatformFilemanager.h"
 #include "Interfaces/ITargetPlatformManagerModule.h"
 #include "Engine/Engine.h"
 #include "UObject/ObjectSaveContext.h"
 #include "JsonObjectConverter.h"
+#include "Engine/AssetManager.h"
+#include "AssetRegistry/AssetRegistryModule.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogLayerForge, Log, All);
 
@@ -24,6 +27,22 @@ void ULayerForgeEditorSubsystem::Initialize(FSubsystemCollectionBase& Collection
     FileWatcher = MakeUnique<FAssetFileWatcher>();
     FileWatcher->OnFileChanged.BindRaw(this, &ULayerForgeEditorSubsystem::OnAssetFileChanged);
     FileWatcher->StartWatching();
+
+    // Initialize replay handler
+    ReplayHandler = MakeUnique<ULayerReplayHandler>();
+
+    // Initialize preset manager
+    PresetManager = MakeUnique<UPresetManager>();
+    PresetManager->Initialize();
+
+    // Register for asset reimport events
+    if (FAssetRegistryModule::IsAvailable())
+    {
+        IAssetRegistry& AssetRegistry = FAssetRegistryModule::Get().Get();
+        // Note: AssetRegistry doesn't have a direct "reimported" event
+        // We'll use OnAssetModified as a proxy, or we could check for specific asset types
+        // For now, we'll bind to OnAssetModified and filter if needed
+    }
 }
 
 void ULayerForgeEditorSubsystem::Deinitialize()
@@ -136,11 +155,45 @@ void ULayerForgeEditorSubsystem::OnAssetFileChanged(const FString& FilePath)
     // For now, we do nothing.
 }
 
+bool ULayerForgeEditorSubsystem::ReloadAsset(UObject* Asset)
+{
+    if (!Asset)
+    {
+        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Cannot reload null asset"));
+        return false;
+    }
+
+    // Get the layer stack for this asset
+    ULayerStack* Stack = GetOrCreateLayerStackForAsset(Asset);
+    if (!Stack)
+    {
+        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Could not get layer stack for asset %s"), *Asset->GetName());
+        return false;
+    }
+
+    // Reload the layer stack from disk (this will load the latest version)
+    ULayerStack* ReloadedStack = nullptr;
+    if (!LoadLayerStackForAsset(Asset, ReloadedStack))
+    {
+        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Failed to reload layer stack for asset %s"), *Asset->GetName());
+        return false;
+    }
+
+    // Update our map with the reloaded stack
+    AssetLayerStackMap.Add(Asset, ReloadedStack);
+
+    // Notify that the layer stack has been modified
+    HandleLayerStackModified(ReloadedStack, ELayerModificationType::StackLoaded);
+
+    UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorSubsystem: Successfully reloaded asset %s"), *Asset->GetName());
+    return true;
+}
+
 TSharedRef<SWidget> ULayerForgeEditorSubsystem::CreateLayerForgePanel()
 {
-    // Placeholder: return a simple text block for now
-    return SNew(STextBlock)
-        .Text(FText::FromString(TEXT("LayerForge Panel Placeholder")));
+    // Create the actual layer list view
+    return SNew(SLayerListView)
+        .EditorSubsystem(this);
 }
 
 void ULayerForgeEditorSubsystem::HandleLayerStackModified(ULayerStack* Stack, ELayerModificationType ModType)
@@ -261,4 +314,26 @@ bool ULayerForgeEditorSubsystem::LoadLayerStackForAsset(UObject* Asset, ULayerSt
 
     UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorSubsystem: Loaded layer stack for asset %s from %s"), *AssetLongPackageName, *SidecarPath);
     return true;
+}
+
+ULayerForgePreset* ULayerForgeEditorSubsystem::CreatePresetFromAsset(UObject* Asset, const FString& PresetName, const FString& PresetDescription)
+{
+    if (!PresetManager.IsValid())
+    {
+        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Preset manager not initialized"));
+        return nullptr;
+    }
+    
+    return PresetManager->CreatePresetFromAsset(Asset, PresetName, PresetDescription);
+}
+
+bool ULayerForgeEditorSubsystem::ApplyPresetToAsset(UObject* Asset, ULayerForgePreset* Preset)
+{
+    if (!PresetManager.IsValid())
+    {
+        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Preset manager not initialized"));
+        return false;
+    }
+    
+    return PresetManager->ApplyPresetToAsset(Asset, Preset);
 }
