@@ -1,4 +1,5 @@
 using UnrealBuildTool;
+using System.IO;
 
 public class LayerForgeDeveloper : ModuleRules
 {
@@ -16,12 +17,19 @@ public class LayerForgeDeveloper : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[] {
 		});
 		
-		PublicIncludePaths.AddRange(new string[] {
-			"LayerForgeDeveloper/Public"
-		});
+		// Add include paths recursively
+		string PublicDir = Path.Combine(ModuleDirectory, "Public");
+		PublicIncludePaths.Add(PublicDir);
+		foreach (string dir in Directory.GetDirectories(PublicDir, "*", SearchOption.AllDirectories))
+		{
+			PublicIncludePaths.Add(dir);
+		}
 		
-		PrivateIncludePaths.AddRange(new string[] {
-			"LayerForgeDeveloper/Private"
-		});
+		string PrivateDir = Path.Combine(ModuleDirectory, "Private");
+		PrivateIncludePaths.Add(PrivateDir);
+		foreach (string dir in Directory.GetDirectories(PrivateDir, "*", SearchOption.AllDirectories))
+		{
+			PrivateIncludePaths.Add(dir);
+		}
 	}
 }

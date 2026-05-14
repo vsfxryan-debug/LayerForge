@@ -14,7 +14,7 @@ class UILayer : public UInterface
 /**
  * Interface for layer objects
  */
-class LAYERFORGERUNTIME_API ILayer
+class LAYERFORGERUNTIME_API IILayer
 {
     GENERATED_IINTERFACE_BODY()
 

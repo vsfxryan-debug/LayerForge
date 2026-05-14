@@ -8,9 +8,6 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogLayerForgeEditorMode, Log, All);
 
-// Editor mode ID
-FName ULayerForgeEditorMode::LayerForgeEditorModeID = FName("LayerForgeEditorMode");
-
 ULayerForgeEditorMode::ULayerForgeEditorMode()
 {
     // Create the gizmo handler
@@ -39,13 +36,41 @@ void ULayerForgeEditorMode::Exit()
     }
 }
 
+void ULayerForgeEditorMode::CreateToolkit()
+{
+    // Tool creation will be done via the Layers palette/Spawner in Phase 0
+    // For now, we'll log that the mode was entered
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForge mode entered - use Layers UI to interact"));
+}
+
+void ULayerForgeEditorMode::Enter()
+{
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorMode: Enter"));
+    
+    // Initialize the gizmo handler with the editor subsystem
+    if (ULayerForgeEditorSubsystem* LayerForgeSubsystem = GEditor->GetEditorSubsystem<ULayerForgeEditorSubsystem>())
+    {
+        GizmoHandler->Initialize(LayerForgeSubsystem);
+    }
+}
+
+void ULayerForgeEditorMode::Exit()
+{
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorMode: Exit"));
+    
+    // Finish any active gizmo operation
+    if (GizmoHandler->IsGizmoActive())
+    {
+        GizmoHandler->FinishGizmo(true); // Cancelled
+    }
+}
+
 bool ULayerForgeEditorMode::MouseDown(FViewport* Viewport, int32 x, int32 y, uint32 Button)
 {
     // Start gizmo interaction on left mouse click
     if (Button == EKeys::LeftMouseButton)
     {
-        // For now, we'll just start a translate gizmo on X axis
-        // In a real implementation, we would determine the operation type based on UI state
+        // For now, use translate gizmo on X axis
         GizmoHandler->StartGizmo(ETransformOperationType::Translate, ETransformAxis::X);
         return true;
     }
@@ -71,7 +96,6 @@ bool ULayerForgeEditorMode::MouseMove(FViewport* Viewport, int32 x, int32 y)
     if (GizmoHandler->IsGizmoActive())
     {
         // Convert mouse movement to a value
-        // In a real implementation, we would calculate the actual transform delta
         float Value = static_cast<float>(x) * 0.01f; // Simple scaling for demonstration
         GizmoHandler->UpdateGizmo(Value);
         return true;

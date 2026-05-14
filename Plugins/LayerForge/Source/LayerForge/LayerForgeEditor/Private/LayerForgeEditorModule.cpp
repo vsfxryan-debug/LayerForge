@@ -5,18 +5,18 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogLayerForge, Log, All);
 
-class FLayerForgeEditorModule : public ILayerForgeEditorModule
+class FLayerForgeEditorModule : public IModuleInterface
 {
 public:
     /** IModuleInterface implementation */
     virtual void StartupModule() override
     {
-        UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorModule: StartupModule"));
+        UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorModule: StartupModule"));
     }
 
     virtual void ShutdownModule() override
     {
-        UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorModule: ShutdownModule"));
+        UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorModule: ShutdownModule"));
     }
 };
 

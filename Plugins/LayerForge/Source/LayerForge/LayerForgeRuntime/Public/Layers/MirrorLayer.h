@@ -29,7 +29,7 @@ class LAYERFORGERUNTIME_API UMirrorLayer : public UBaseLayer
 public:
     UMirrorLayer();
 
-    // ILayer interface
+    // IILayer interface
     virtual FTransform EvaluateTransform() const override;
 
     // Serialization

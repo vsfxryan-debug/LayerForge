@@ -9,15 +9,15 @@
 /**
  * Abstract base class for layer objects
  */
-UCLASS(Abstract)
-class LAYERFORGERUNTIME_API UBaseLayer : public UObject, public ILayer
+ UCLASS(Abstract)
+ class LAYERFORGERUNTIME_API UBaseLayer : public UObject, public IILayer
 {
     GENERATED_BODY()
 
 public:
     UBaseLayer();
 
-    // ILayer interface
+    // IILayer interface
     virtual FGuid GetLayerID() const override;
     virtual FText GetLayerName() const override;
     virtual void SetLayerName(const FText& NewName) override;
@@ -28,6 +28,7 @@ public:
     virtual bool IsLocked() const override;
     virtual void SetLocked(bool bLocked) override;
     virtual FDateTime GetCreationTimestamp() const override;
+    virtual FTransform EvaluateTransform() const override { return FTransform::Identity; }
 
     // Serialization helpers
     virtual TSharedPtr<FJsonObject> Serialize() const override;
@@ -37,16 +38,16 @@ protected:
     UPROPERTY()
     FGuid LayerID;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Layer")
     FText LayerName;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Layer")
     uint32 bEnabled : 1;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Layer")
     uint32 bSoloed : 1;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Layer")
     uint32 bLocked : 1;
 
     UPROPERTY()

@@ -6,7 +6,7 @@
 /**
  * Debug utilities for LayerForge (placeholder for Phase 0)
  */
-class LAYERFORGEDITOR_API FLayerForgeDebugUtilities
+class LAYERFORGDEVELOPER_API FLayerForgeDebugUtilities
 {
 public:
     /** Logs a debug message */

@@ -7,7 +7,7 @@
 /**
  * The public interface to this module
  */
-class LAYERFORGEDITOR_API ILayerForgeEditorModule : public IModuleInterface
+class LAYERFORGEDITOR_API ILayerForgeEditorModule
 {
 public:
     /** Static inline accessor for module singleton */

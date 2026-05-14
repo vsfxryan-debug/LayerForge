@@ -4,7 +4,7 @@
 #include "CoreMinimal.h"
 #include "Engine/EngineTypes.h"
 #include "Engine/EngineBaseTypes.h"
-#include "Subsystems/EditorSubsystem.h"
+#include "EditorSubsystem.h"
 #include "Layers/LayerStack.h"
 #include "Watchers/AssetFileWatcher.h"
 #include "Replay/LayerReplayHandler.h"
@@ -38,7 +38,7 @@ public:
 
     // Preset functionality
     UFUNCTION(BlueprintCallable, Category = "LayerForge")
-    ULayerForgePreset* CreatePresetFromAsset(UObject* Asset, const FString& PresetName, const FString& PresetDescription = FString());
+    ULayerForgePreset* CreatePresetFromAsset(UObject* Asset, const FString& PresetName, const FString& PresetDescription = TEXT(""));
 
     UFUNCTION(BlueprintCallable, Category = "LayerForge")
     bool ApplyPresetToAsset(UObject* Asset, ULayerForgePreset* Preset);

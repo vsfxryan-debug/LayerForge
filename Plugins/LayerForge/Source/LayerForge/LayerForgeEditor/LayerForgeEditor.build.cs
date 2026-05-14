@@ -1,4 +1,5 @@
 using UnrealBuildTool;
+using System.IO;
 
 public class LayerForgeEditor : ModuleRules
 {
@@ -16,19 +17,28 @@ public class LayerForgeEditor : ModuleRules
 			"Json",
 			"UnrealEd",
 			"AssetRegistry",
+			"EditorSubsystem",
 			"LayerForgeRuntime"
 		});
 		
 		PrivateDependencyModuleNames.AddRange(new string[] {
 		});
 		
-		PublicIncludePaths.AddRange(new string[] {
-			"LayerForgeEditor/Public"
-		});
+		// Add Public include path and all subdirectories
+		string PublicDir = Path.Combine(ModuleDirectory, "Public");
+		PublicIncludePaths.Add(PublicDir);
+		foreach (string dir in Directory.GetDirectories(PublicDir, "*", SearchOption.AllDirectories))
+		{
+			PublicIncludePaths.Add(dir);
+		}
 		
-		PrivateIncludePaths.AddRange(new string[] {
-			"LayerForgeEditor/Private"
-		});
+		// Add Private include path and all subdirectories
+		string PrivateDir = Path.Combine(ModuleDirectory, "Private");
+		PrivateIncludePaths.Add(PrivateDir);
+		foreach (string dir in Directory.GetDirectories(PrivateDir, "*", SearchOption.AllDirectories))
+		{
+			PrivateIncludePaths.Add(dir);
+		}
 		
 		// Enable exceptions for better error handling
 		bEnableExceptions = true;

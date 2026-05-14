@@ -21,7 +21,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogLayerForge, Log, All);
 
 void ULayerForgeEditorSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-    UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorSubsystem: Initialize"));
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorSubsystem: Initialize"));
 
     // Initialize file watcher
     FileWatcher = MakeUnique<FAssetFileWatcher>();
@@ -47,7 +47,7 @@ void ULayerForgeEditorSubsystem::Initialize(FSubsystemCollectionBase& Collection
 
 void ULayerForgeEditorSubsystem::Deinitialize()
 {
-    UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorSubsystem: Deinitialize"));
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorSubsystem: Deinitialize"));
 
     // Stop file watcher
     if (FileWatcher)
@@ -115,7 +115,7 @@ bool ULayerForgeEditorSubsystem::RemoveLayerStackForAsset(UObject* Asset)
 
 void ULayerForgeEditorSubsystem::OnAssetFileChanged(const FString& FilePath)
 {
-    UE_LOG(LogLayerForge, Verbose, Text("LayerForgeEditorSubsystem: Asset file changed: %s"), *FilePath);
+    UE_LOG(LogLayerForge, Verbose, TEXT("LayerForgeEditorSubsystem: Asset file changed: %s"), *FilePath);
 
     // Ignore if it's a layerforge sidecar file to avoid loops
     if (FLayerPathUtilities::IsLayerForgeSidecar(FilePath))
@@ -159,7 +159,7 @@ bool ULayerForgeEditorSubsystem::ReloadAsset(UObject* Asset)
 {
     if (!Asset)
     {
-        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Cannot reload null asset"));
+        UE_LOG(LogLayerForge, Warning, TEXT("LayerForgeEditorSubsystem: Cannot reload null asset"));
         return false;
     }
 
@@ -167,7 +167,7 @@ bool ULayerForgeEditorSubsystem::ReloadAsset(UObject* Asset)
     ULayerStack* Stack = GetOrCreateLayerStackForAsset(Asset);
     if (!Stack)
     {
-        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Could not get layer stack for asset %s"), *Asset->GetName());
+        UE_LOG(LogLayerForge, Warning, TEXT("LayerForgeEditorSubsystem: Could not get layer stack for asset %s"), *Asset->GetName());
         return false;
     }
 
@@ -175,7 +175,7 @@ bool ULayerForgeEditorSubsystem::ReloadAsset(UObject* Asset)
     ULayerStack* ReloadedStack = nullptr;
     if (!LoadLayerStackForAsset(Asset, ReloadedStack))
     {
-        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Failed to reload layer stack for asset %s"), *Asset->GetName());
+        UE_LOG(LogLayerForge, Warning, TEXT("LayerForgeEditorSubsystem: Failed to reload layer stack for asset %s"), *Asset->GetName());
         return false;
     }
 
@@ -185,7 +185,7 @@ bool ULayerForgeEditorSubsystem::ReloadAsset(UObject* Asset)
     // Notify that the layer stack has been modified
     HandleLayerStackModified(ReloadedStack, ELayerModificationType::StackLoaded);
 
-    UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorSubsystem: Successfully reloaded asset %s"), *Asset->GetName());
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorSubsystem: Successfully reloaded asset %s"), *Asset->GetName());
     return true;
 }
 
@@ -198,7 +198,7 @@ TSharedRef<SWidget> ULayerForgeEditorSubsystem::CreateLayerForgePanel()
 
 void ULayerForgeEditorSubsystem::HandleLayerStackModified(ULayerStack* Stack, ELayerModificationType ModType)
 {
-    UE_LOG(LogLayerForge, Verbose, Text("LayerForgeEditorSubsystem: Layer stack modified (%d) for stack %p"), (uint8)ModType, Stack);
+    UE_LOG(LogLayerForge, Verbose, TEXT("LayerForgeEditorSubsystem: Layer stack modified (%d) for stack %p"), (uint8)ModType, Stack);
 
     // Find the asset associated with this stack
     UObject* AssociatedAsset = nullptr;
@@ -245,7 +245,7 @@ void ULayerForgeEditorSubsystem::PersistLayerStackForAsset(UObject* Asset, ULaye
     TSharedPtr<FJsonObject> JsonObject = FLayerJsonSerializer::SerializeStack(Stack);
     if (!JsonObject.IsValid())
     {
-        UE_LOG(LogLayerForge, Error, Text("LayerForgeEditorSubsystem: Failed to serialize layer stack for asset %s"), *AssetLongPackageName);
+        UE_LOG(LogLayerForge, Error, TEXT("LayerForgeEditorSubsystem: Failed to serialize layer stack for asset %s"), *AssetLongPackageName);
         return;
     }
 
@@ -256,7 +256,7 @@ void ULayerForgeEditorSubsystem::PersistLayerStackForAsset(UObject* Asset, ULaye
 
     // Save to file
     FFileHelper::SaveStringToFile(JsonString, *SidecarPath);
-    UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorSubsystem: Saved layer stack for asset %s to %s"), *AssetLongPackageName, *SidecarPath);
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorSubsystem: Saved layer stack for asset %s to %s"), *AssetLongPackageName, *SidecarPath);
 }
 
 bool ULayerForgeEditorSubsystem::LoadLayerStackForAsset(UObject* Asset, ULayerStack*& OutStack)
@@ -282,7 +282,7 @@ bool ULayerForgeEditorSubsystem::LoadLayerStackForAsset(UObject* Asset, ULayerSt
     FString JsonString;
     if (!FFileHelper::LoadFileToString(JsonString, *SidecarPath))
     {
-        UE_LOG(LogLayerForge, Error, Text("LayerForgeEditorSubsystem: Failed to load layer stack sidecar file %s"), *SidecarPath);
+        UE_LOG(LogLayerForge, Error, TEXT("LayerForgeEditorSubsystem: Failed to load layer stack sidecar file %s"), *SidecarPath);
         OutStack = nullptr;
         return false;
     }
@@ -292,7 +292,7 @@ bool ULayerForgeEditorSubsystem::LoadLayerStackForAsset(UObject* Asset, ULayerSt
     TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonString);
     if (!FJsonSerializer::Deserialize(Reader, JsonObject) || !JsonObject.IsValid())
     {
-        UE_LOG(LogLayerForge, Error, Text("LayerForgeEditorSubsystem: Failed to parse layer stack JSON from %s"), *SidecarPath);
+        UE_LOG(LogLayerForge, Error, TEXT("LayerForgeEditorSubsystem: Failed to parse layer stack JSON from %s"), *SidecarPath);
         OutStack = nullptr;
         return false;
     }
@@ -301,18 +301,18 @@ bool ULayerForgeEditorSubsystem::LoadLayerStackForAsset(UObject* Asset, ULayerSt
     OutStack = NewObject<ULayerStack>();
     if (!OutStack)
     {
-        UE_LOG(LogLayerForge, Error, Text("LayerForgeEditorSubsystem: Failed to create layer stack object for asset %s"), *AssetLongPackageName);
+        UE_LOG(LogLayerForge, Error, TEXT("LayerForgeEditorSubsystem: Failed to create layer stack object for asset %s"), *AssetLongPackageName);
         return false;
     }
 
     if (!FLayerJsonSerializer::DeserializeStack(GetTransientPackage(), OutStack, JsonObject))
     {
-        UE_LOG(LogLayerForge, Error, Text("LayerForgeEditorSubsystem: Failed to deserialize layer stack from JSON for asset %s"), *AssetLongPackageName);
+        UE_LOG(LogLayerForge, Error, TEXT("LayerForgeEditorSubsystem: Failed to deserialize layer stack from JSON for asset %s"), *AssetLongPackageName);
         OutStack = nullptr;
         return false;
     }
 
-    UE_LOG(LogLayerForge, Log, Text("LayerForgeEditorSubsystem: Loaded layer stack for asset %s from %s"), *AssetLongPackageName, *SidecarPath);
+    UE_LOG(LogLayerForge, Log, TEXT("LayerForgeEditorSubsystem: Loaded layer stack for asset %s from %s"), *AssetLongPackageName, *SidecarPath);
     return true;
 }
 
@@ -320,7 +320,7 @@ ULayerForgePreset* ULayerForgeEditorSubsystem::CreatePresetFromAsset(UObject* As
 {
     if (!PresetManager.IsValid())
     {
-        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Preset manager not initialized"));
+        UE_LOG(LogLayerForge, Warning, TEXT("LayerForgeEditorSubsystem: Preset manager not initialized"));
         return nullptr;
     }
     
@@ -331,7 +331,7 @@ bool ULayerForgeEditorSubsystem::ApplyPresetToAsset(UObject* Asset, ULayerForgeP
 {
     if (!PresetManager.IsValid())
     {
-        UE_LOG(LogLayerForge, Warning, Text("LayerForgeEditorSubsystem: Preset manager not initialized"));
+        UE_LOG(LogLayerForge, Warning, TEXT("LayerForgeEditorSubsystem: Preset manager not initialized"));
         return false;
     }
     

@@ -40,7 +40,7 @@ class LAYERFORGERUNTIME_API UTransformLayer : public UBaseLayer
 public:
     UTransformLayer();
 
-    // ILayer interface
+    // IILayer interface
     virtual FTransform EvaluateTransform() const override;
 
     // Serialization

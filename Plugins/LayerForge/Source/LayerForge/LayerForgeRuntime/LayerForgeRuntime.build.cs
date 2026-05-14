@@ -1,4 +1,5 @@
 using UnrealBuildTool;
+using System.IO;
 
 public class LayerForgeRuntime : ModuleRules
 {
@@ -16,13 +17,21 @@ public class LayerForgeRuntime : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[] {
 		});
 		
-		PublicIncludePaths.AddRange(new string[] {
-			"LayerForgeRuntime/Public"
-		});
+		// Add Public include path and all subdirectories
+		string PublicDir = Path.Combine(ModuleDirectory, "Public");
+		PublicIncludePaths.Add(PublicDir);
+		foreach (string dir in Directory.GetDirectories(PublicDir, "*", SearchOption.AllDirectories))
+		{
+			PublicIncludePaths.Add(dir);
+		}
 		
-		PrivateIncludePaths.AddRange(new string[] {
-			"LayerForgeRuntime/Private"
-		});
+		// Add Private include path and all subdirectories
+		string PrivateDir = Path.Combine(ModuleDirectory, "Private");
+		PrivateIncludePaths.Add(PrivateDir);
+		foreach (string dir in Directory.GetDirectories(PrivateDir, "*", SearchOption.AllDirectories))
+		{
+			PrivateIncludePaths.Add(dir);
+		}
 		
 		// Define the module export macro
 		PublicDefinitions.Add("LAYERFORGERUNTIME_EXPORTS");
