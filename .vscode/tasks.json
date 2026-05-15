@@ -1,0 +1,126 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Generate Project Files",
+            "type": "shell",
+            "command": "C:\\Program Files\\Epic Games\\UE_5.7\\Engine\\Build\\BatchFiles\\GenerateProjectFiles.bat",
+            "args": [
+                "-Project=\\\\wsl$\\Ubuntu\\home\\vsfxr\\LayerForge\\LayerForge.uproject",
+                "-Game",
+                "-Editor",
+                "-Engine"
+            ],
+            "group": "build",
+            "options": {
+                "cwd": "C:\\",
+                "shell": {
+                    "executable": "C:\\Windows\\System32\\cmd.exe",
+                    "args": ["/c"]
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Build LAYERFORGEEditor Development",
+            "type": "shell",
+            "command": "C:\\Program Files\\Epic Games\\UE_5.7\\Engine\\Build\\BatchFiles\\Build.bat",
+            "args": [
+                "LayerForgeEditor",
+                "Win64",
+                "Development",
+                "-Project=\\\\wsl$\\Ubuntu\\home\\vsfxr\\LayerForge\\LayerForge.uproject"
+            ],
+            "group": "build",
+            "options": {
+                "cwd": "C:\\",
+                "shell": {
+                    "executable": "C:\\Windows\\System32\\cmd.exe",
+                    "args": ["/c"]
+                }
+            },
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Build LAYERFORGEEditor Shipping",
+            "type": "shell",
+            "command": "C:\\Program Files\\Epic Games\\UE_5.7\\Engine\\Build\\BatchFiles\\Build.bat",
+            "args": [
+                "LayerForgeEditor",
+                "Win64",
+                "Shipping",
+                "-Project=\\\\wsl$\\Ubuntu\\home\\vsfxr\\LayerForge\\LayerForge.uproject"
+            ],
+            "group": "build",
+            "options": {
+                "cwd": "C:\\",
+                "shell": {
+                    "executable": "C:\\Windows\\System32\\cmd.exe",
+                    "args": ["/c"]
+                }
+            },
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Clean Build",
+            "type": "shell",
+            "command": "C:\\Program Files\\Epic Games\\UE_5.7\\Engine\\Build\\BatchFiles\\Build.bat",
+            "args": [
+                "LayerForgeEditor",
+                "Win64",
+                "Development",
+                "-Project=\\\\wsl$\\Ubuntu\\home\\vsfxr\\LayerForge\\LayerForge.uproject",
+                "-Clean"
+            ],
+            "group": "build",
+            "options": {
+                "cwd": "C:\\",
+                "shell": {
+                    "executable": "C:\\Windows\\System32\\cmd.exe",
+                    "args": ["/c"]
+                }
+            },
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Open Unreal Editor",
+            "type": "shell",
+            "command": "C:\\Program Files\\Epic Games\\UE_5.7\\Engine\\Binaries\\Win64\\UE5Editor.exe",
+            "args": [
+                "\\\\wsl$\\Ubuntu\\home\\vsfxr\\LayerForge\\LayerForge.uproject"
+            ],
+            "group": "test",
+            "options": {
+                "cwd": "C:\\",
+                "shell": {
+                    "executable": "C:\\Windows\\System32\\cmd.exe",
+                    "args": ["/c"]
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        }
+    ]
+}

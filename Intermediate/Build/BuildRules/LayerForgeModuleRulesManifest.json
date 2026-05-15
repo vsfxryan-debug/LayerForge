@@ -1,0 +1,8 @@
+{
+	"SourceFiles": [
+		"\\\\wsl.localhost\\Ubuntu\\home\\vsfxr\\LayerForge\\Plugins\\LayerForge\\Source\\LayerForge\\LayerForgeDeveloper\\LayerForgeDeveloper.build.cs",
+		"\\\\wsl.localhost\\Ubuntu\\home\\vsfxr\\LayerForge\\Plugins\\LayerForge\\Source\\LayerForge\\LayerForgeEditor\\LayerForgeEditor.build.cs",
+		"\\\\wsl.localhost\\Ubuntu\\home\\vsfxr\\LayerForge\\Plugins\\LayerForge\\Source\\LayerForge\\LayerForgeRuntime\\LayerForgeRuntime.build.cs"
+	],
+	"EngineVersion": "5.7.4"
+}
